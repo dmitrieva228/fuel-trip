@@ -20,7 +20,7 @@ def price_per_liter(receipt: dict) -> Decimal:
     Возвращает:
         Decimal: сумма / литры.to_decimal(), до копеек (quantize(KOPECK, ROUND_HALF_UP)).
     """
-    raise NotImplementedError
+    return (receipt["cost"] / receipt["liters"].to_decimal()).quantize(KOPECK, rounding=ROUND_HALF_UP)
 
 
 def avg_consumption(receipts: list) -> Decimal:
@@ -35,7 +35,12 @@ def avg_consumption(receipts: list) -> Decimal:
         Литры складывайте как Volume (sum), затем
         to_decimal(Fraction(итог.total_ml * 100, км * ML_IN_LITER)).
     """
-    raise NotImplementedError
+    km = receipts[-1]["odometer"] - receipts[0]["odometer"]
+    total = receipts[1]["liters"]
+    for receipt in receipts[2:]:
+        total = total + receipt["liters"]
+    return to_decimal(Fraction(total.total_ml * 100, km * ML_IN_LITER))
+
 
 
 def total_cost(receipts: list) -> Decimal:
@@ -46,7 +51,12 @@ def total_cost(receipts: list) -> Decimal:
     Возвращает:
         Decimal: сумма всех чеков, руб. (первый чек тоже входит).
     """
-    raise NotImplementedError
+    total = receipts[0]["cost"]
+    for receipt in receipts[1:]:
+        total = total + receipt["cost"]
+    return total
+
+
 
 
 def cost_per_100km(receipts: list) -> Decimal:
