@@ -67,7 +67,12 @@ def cost_per_100km(receipts: list) -> Decimal:
     Возвращает:
         Decimal с двумя знаками: сумма чеков без первого / пройденные км * 100, руб.
     """
-    raise NotImplementedError
+    total = receipts[1]["cost"]
+    for receipt in receipts[2:]:
+        total = total + receipt["cost"]
+    km = receipts[-1]["odometer"] - receipts[0]["odometer"]
+    return (total / km * 100).quantize(KOPECK, ROUND_HALF_UP)
+
 
 
 def by_region(receipts: list) -> dict:
@@ -79,5 +84,20 @@ def by_region(receipts: list) -> dict:
         dict {регион: {"liters": Volume, "cost": Decimal, "price": Decimal}},
         где price = cost / liters.to_decimal() до копеек; регионы — от самой высокой цены к самой низкой.
     """
-    # TODO: dict.setdefault или dict.get, затем sorted(..., key=..., reverse=True)
-    raise NotImplementedError
+    stats = {}
+    for receipt in receipts:
+            region = receipt["region"]
+            info = stats.get(region)
+            if info is None:
+                stats[region] = {"liters": receipt["liters"], "cost": receipt["cost"]}
+            else:
+                info["liters"] = info["liters"] + receipt["liters"]
+                info["cost"] = info["cost"] + receipt["cost"]
+    result = {}
+    for region, info in stats.items():
+            result[region] = {
+                "liters": info["liters"],
+                "cost": info["cost"],
+                "price": (info["cost"] / info["liters"].to_decimal()).quantize(KOPECK, ROUND_HALF_UP),
+        }
+    return dict(sorted(result.items(), key=lambda item: item[1]["price"], reverse=True))

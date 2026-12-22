@@ -1,4 +1,5 @@
 """Запись отчёта."""
+import json
 
 
 def save_json(path: str, report: dict) -> None:
@@ -10,5 +11,5 @@ def save_json(path: str, report: dict) -> None:
     Decimal JSON не умеет: передайте json.dump параметр default=str.
     Кириллица — как есть (ensure_ascii=False), indent=2. Файл — только через with.
     """
-    # TODO: import json
-    raise NotImplementedError
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(report, file, ensure_ascii=False, indent=2, default=str)
