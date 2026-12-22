@@ -2,4 +2,5 @@ venv/
 .env
 output/
 *.log
-.coverageыы
+.coverage
+__pycache__/
